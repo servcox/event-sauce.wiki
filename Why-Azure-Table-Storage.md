@@ -1,0 +1,1 @@
+We use Azure Table Storage because it is [really cheap](https://azure.microsoft.com/en-au/pricing/details/storage/tables/), really fast, and reliable. We would have been happy to use Kafka, but it added no extra value in our context. (Not bagging Kafka, it's just overkill here).
