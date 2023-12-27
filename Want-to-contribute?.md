@@ -1,1 +1,0 @@
-We're open! Get in touch via an Issue and/or raise a pull request.
