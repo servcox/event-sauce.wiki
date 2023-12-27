@@ -1,0 +1,4 @@
+Here's the current ideas of where this library might go next:
+* Smarter filtering - currently filters only support "eq", which is somewhat limiting. Add support for "gt", "lt" etc.
+* Filtering using indexes - currently filters require a full scan of the projection, which could be slow for large datasets. Instead be smarter and use a PartitionKey/RowKey configuration that doesn't require this.
+* Automatic archiving - being able to define logic that triggers a stream being archived. Perhaps we might link a "deleted" event to archive the stream, and an "undeleted" event to unarchive it
