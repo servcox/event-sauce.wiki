@@ -4,3 +4,4 @@ Here's the current ideas of where this library might go next:
 * **Automatic archiving** - being able to define logic that triggers a stream being archived. Perhaps we might link a "deleted" event to archive the stream, and an "undeleted" event to unarchive it
 * **Performance pass of projection refreshing** - it is possible to improve performance when refreshing projections.
 * **Smarter projection refresh logic** - maybe there's a smarter approach to keep projections/indexes up to date when blue/green deployments are being used.
+* **Transactions across multiple streams** - currently atomic operations are on a single stream, add support for multiple
