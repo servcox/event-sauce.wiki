@@ -1,4 +1,4 @@
-# Overview
+# Introduction
 Following what you'd expect from event sourcing, Event-Sauce immutable stores events, grouped by streams. Streams can be created and have events written to them. They can't be deleted, but they can be archived to "make them go away" without actually deleting them.
 
 Before you get started, make sure you're up to speed with the basics of event sourcing, as it's assumed knowledge here.
