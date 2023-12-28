@@ -39,10 +39,11 @@ Let's say that you're either not interested in a particular event, or maybe an e
 Finally `Index` tells Event-Source when there's a field you want to query on. If you don't have an index, you can't query on it later.
 
 # When are projections created/updated
-Projections are created and updated at three times:
-* When `RefreshProjections(streamId)` is called manually
-* When the automatic projection refresh timer elapses (use `.RefreshProjectionsEvery` in the configuration)
-* When a projection is being directly read using `ReadProjection`.
+Projections are created and updated when:
+* Events are written if `RefreshProjectionsAfterWriting` is enabled
+* A projection is being read (but not listed) if `RefreshProjectionBeforeReading` is enabled.
+* The automatic projection refresh timer elapses (if `RefreshProjectionsEvery` is enabled)
+* When `TryRefreshProjections(streamId)` is called manually
 
 If you don't refresh your projection using one of these methods, the index won't be updated, and `ListProjections` will be using old data.
 
