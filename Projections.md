@@ -2,7 +2,7 @@
 Whilst it's fun to store events and all, they're not particularly useful for querying. You probably want to project those events into records that you can sanely query. Now, you might choose to do that yourself by calling `ReadEvents`, or you might choose to use the build-in projections.
 
 # Defining a projection
-Defining a projection is straight forward. Just create a `class` or `record` like this:
+Defining a projection is straightforward. Just create a `class` or `record` like this:
 ```c#
 public record Cake
 {
@@ -12,11 +12,12 @@ public record Cake
     public DateTime LastUpdatedAt { get; set; }
 }
 ```
-Note that it cannot be a `struct` or `record struct` as it will be mutated in page.
+Note that it cannot be a `struct` or `record struct` as it will be mutated in the page.
 
 So how do the events get mapped into the projection? You define that when instantiating the EventStore, like this:
 ```c#
 var store = new EventStore(connectionString, cfg => cfg
+    .RefreshProjectionsAfterWriting()
     .DefineProjection<Cake>(streamType: "CAKE", version: 1, builder => builder
         .OnCreation((projection, id) => projection.Id = id)
         .OnEvent<CakeIced>((projection, body, evt) => projection.Color = body.Color)
@@ -28,7 +29,7 @@ var store = new EventStore(connectionString, cfg => cfg
 );
 ```
 
-`OnCreation` is called when the projection is first instantiated. At this point the projection us using whatever defaults you've set in the step above, however you might want to map the `streamId` in using something like `.OnCreation((projection, id) => projection.Id = id)`
+`OnCreation` is called when the projection is first instantiated. At this point the projection us using whatever defaults you've set in the step above, however, you might want to map the `streamId` using something like `.OnCreation((projection, id) => projection.Id = id)`
 
 `OnEvent<CakeIced>` is called when a specific event is raised in the stream. `.OnEvent<CakeIced>((projection, body, evt) => projection.Color = body.Color)` records the latest icing color, for instance;
 
@@ -36,7 +37,7 @@ Let's say that you're either not interested in a particular event, or maybe an e
 
 `OnAnyEvent` is called when either an expected or unexpected event is called. It's really useful for recording when something is last updated.
 
-Finally `Index` tells Event-Source when there's a field you want to query on. If you don't have an index, you can't query on it later.
+Finally `Index` tells Event-Source when there's a field you want to query on. If you don't have an index, you can't query it later.
 
 # When are projections created/updated
 Projections are created and updated when:
