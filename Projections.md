@@ -44,7 +44,7 @@ Projections are created and updated when:
 * Events are written if `RefreshProjectionsAfterWriting` is enabled
 * A projection is being read (but not listed) if `RefreshProjectionBeforeReading` is enabled.
 * The automatic projection refresh timer elapses (if `RefreshProjectionsEvery` is enabled)
-* When `TryRefreshProjections(streamId)` is called manually
+* When manually calling `RefreshProjections(streamId)`
 
 If you don't refresh your projection using one of these methods, the index won't be updated, and `ListProjections` will be using old data.
 
