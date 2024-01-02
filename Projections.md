@@ -43,8 +43,9 @@ Finally `Index` tells Event-Source when there's a field you want to query on. If
 Projections are created and updated when:
 * Events are written if `RefreshProjectionsAfterWriting` is enabled
 * A projection is being read (but not listed) if `RefreshProjectionBeforeReading` is enabled.
+* At startup, if `RefreshProjectionsOnStartup` is enabled.
 * The automatic projection refresh timer elapses (if `RefreshProjectionsEvery` is enabled)
-* When manually calling `RefreshProjections(streamId)`
+* When manually calling `RefreshProjections(streamId)` for a specific stream, or `RefreshAllProjections()` for all projected streams
 
 If you don't refresh your projection using one of these methods, the index won't be updated, and `ListProjections` will be using old data.
 
