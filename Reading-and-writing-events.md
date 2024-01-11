@@ -4,12 +4,12 @@ Following what you'd expect from event sourcing, Event-Sauce immutable stores ev
 Before you get started, make sure you're up to speed with the basics of event sourcing, as it's assumed knowledge here.
 
 # Defining events
-What things happen that you want to record? Create classes or structs for those (we recommend `readonly record structs`, but anything should work. The only thing to keep in mind is that they must be serializable by `System.Text.Json`.
+What things happen that you want to record? Create classes or structs for those (we recommend `readonly record structs`, but anything should work. The only things to keep in mind is that they must be serializable by `System.Text.Json` and must extend the field-less interface `IEventPayload`.
 
 ```c#
-public readonly record struct CakeBaked;
-public readonly record struct CakeIced(String Color);
-public readonly record struct CakeCut(Int32 Slices);
+public readonly record struct CakeBaked : IEventPayload;
+public readonly record struct CakeIced(String Color) : IEventPayload;
+public readonly record struct CakeCut(Int32 Slices) : IEventPayload;
 ```
 
 Once you have your events, instantiate the event store like this:
