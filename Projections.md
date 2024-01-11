@@ -16,16 +16,13 @@ Note that it cannot be a `struct` or `record struct` as it will be mutated in th
 
 So how do the events get mapped into the projection? You define that when instantiating the EventStore, like this:
 ```c#
-var store = new EventStore(connectionString, cfg => cfg
-    .RefreshProjectionsAfterWriting()
-    .DefineProjection<Cake>(streamType: "CAKE", version: 1, builder => builder
-        .OnCreation((projection, id) => projection.Id = id)
-        .OnEvent<CakeIced>((projection, body, evt) => projection.Color = body.Color)
-        .OnEvent<CakeCut>((projection, body, evt) => projection.Slices += body.Slices)
-        .OnUnexpectedEvent((projection, evt) => Console.Error.WriteLine($"Unexpected event ${evt.Type} encountered")) // Called for any event that doesn't have a specific handler
-        .OnAnyEvent((projection, evt) => projection.LastUpdatedAt = evt.CreatedAt) // Called for all events - expected and unexpected
-        .Index(nameof(Cake.Color), projection => projection.Color)
-    )
+var cakeProjection = store.Project<Cake>(version: 1, builder => builder
+    .OnCreation((projection, id) => projection.Id = id)
+    .OnEvent<CakeIced>((projection, body, evt) => projection.Color = body.Color)
+    .OnEvent<CakeCut>((projection, body, evt) => projection.Slices += body.Slices)
+    .OnUnexpectedEvent((projection, evt) => Console.Error.WriteLine($"Unexpected event ${evt.Type} encountered")) // Called for any event that doesn't have a specific handler
+    .OnAnyEvent((projection, evt) => projection.LastUpdatedAt = evt.At) // Called for all events - expected and unexpected
+    .IndexField(nameof(Cake.Color))
 );
 ```
 
@@ -41,16 +38,13 @@ Finally `Index` tells Event-Source when there's a field you want to query on. If
 
 # When are projections created/updated
 Projections are created and updated when:
-* Events are written if `RefreshProjectionsAfterWriting` is enabled
-* A projection is being read (but not listed) if `RefreshProjectionBeforeReading` is enabled.
-* At startup, if `RefreshProjectionsOnStartup` is enabled.
-* The automatic projection refresh timer elapses (if `RefreshProjectionsEvery` is enabled)
-* When manually calling `RefreshProjections(streamId)` for a specific stream, or `RefreshAllProjections()` for all projected streams
+* They are being read/listed/queries, unless the store is configured with `.DoNotSyncBeforeReads()`
+* On a schedule, if the store is configured with `.SyncEvery(interval)`
+* Manually when you call `.Sync()` on the store.
 
-If you don't refresh your projection using one of these methods, the index won't be updated, and `ListProjections` will be using old data.
+If you don't refresh your projection using one of these methods your read/list/queries will be empty or using stale data.
+
+For maximum performance, use `.DoNotSyncBeforeReads()` with `.SyncEvery(interval)`, and manually `.Sync()` when you need the projections to absolutely be up to date.
 
 # What if I change the projection?
-If you add, change, or remove a field from a projection Event-Source will automatically create a new projection. That is, you won't get any broken projections. It won't know about the change if you just change the projection builder configuration. To create a new projection at that point you'll need to increment the version in the definition. It's a good idea to use `RefreshProjectionsEvery` to update projections accordingly.
-
-# Reading projections
-You can read a specific projection using `ReadProjection`, or multiple using `ListProjections`. `ListProjections` has a primitive filtering mechanism that lets you filter on fields that you defined an index for.
+If you add, change, or remove a field from a projection Event-Source will automatically create a new projection. That is, you won't get any broken projections.
