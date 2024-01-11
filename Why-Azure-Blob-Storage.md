@@ -1,0 +1,1 @@
+We persist events using Azure Blob Storage, specifically using AppendBlobs. It's performant, effective and extremely cheap. We would have been happy to use Kafka, but it added no extra value in our context. (Not bagging Kafka, it's just overkill here).
